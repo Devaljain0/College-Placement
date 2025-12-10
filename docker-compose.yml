@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # --- Backend Service (Node.js) ---
+  backend:
+    build: ./backend
+    container_name: node-backend
+    ports:
+      - "5000:5000" # Map host port 5000 to container port 5000
+    volumes:
+      - ./backend:/app       # Sync local folder with container for live updates
+      - /app/node_modules    # Prevent local node_modules from overriding container's
+    environment:
+      - PORT=5000
+      # Add other env variables here, e.g., DB connection strings
+
+  # --- Frontend Service (React) ---
+  frontend:
+    build: ./frontend
+    container_name: react-frontend
+    ports:
+      - "3000:3000" # Map host port 3000 to container port 3000
+    volumes:
+      - ./frontend:/app      # Sync local folder with container for live updates
+      - /app/node_modules    # Prevent local node_modules from overriding container's
+    environment:
+      - CHOKIDAR_USEPOLLING=true # Essential for hot-reloading on Windows/Docker
+    depends_on:
+      - backend
